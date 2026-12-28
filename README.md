@@ -20,13 +20,13 @@ Sheets. Este repositorio no contiene datos ni la clave de conexión.
 
 ### Conectar con Google Sheets
 
-1. En la hoja: **Extensiones → Apps Script**, pega `google-apps-script.gs` y cambia `CLAVE` por una
-   propia (de 20 a 64 letras minúsculas y números).
+1. En la hoja: **Extensiones → Apps Script** y pega `google-apps-script.gs`.
 2. Ejecuta `preparar` una vez y autoriza el acceso a esa hoja.
-3. **Implementar → Nueva implementación → Aplicación web**, ejecutada como tú y con acceso para
+3. En la pestaña Resumen, escribe una clave en la celda **Clave de la app**. Se puede cambiar cuando quieras.
+4. **Implementar → Nueva implementación → Aplicación web**, ejecutada como tú y con acceso para
    cualquier usuario. Sin la clave, el servicio no entrega ni recibe nada.
-4. Abre la app una vez en cada equipo con `#c=ID_DE_IMPLEMENTACION.CLAVE` al final de la dirección.
-   Ese enlace queda en la pestaña Resumen. Quien lo tenga puede ver y cambiar los registros.
+5. Abre la app una vez en cada equipo con `#c=ID_DE_IMPLEMENTACION` al final de la dirección y
+   escribe la clave. No publiques ese enlace: es la mitad de la protección.
 
 Cada cambio se envía solo. Sin internet, queda guardado y se envía después. Entre equipos conectados,
 para cada registro gana el cambio más reciente.

@@ -2,7 +2,6 @@
  * Recibe los registros de la app y los escribe en esta hoja de cálculo.
  * @OnlyCurrentDoc
  */
-const CLAVE = "PON-AQUI-TU-CLAVE"; // La clave real vive solo en Apps Script, nunca en GitHub.
 const ZONA = "America/Bogota";
 
 function doGet() {
@@ -12,7 +11,8 @@ function doGet() {
 function doPost(e) {
   let p;
   try { p = JSON.parse(e.postData.contents); } catch (x) { return responder({error: "formato"}); }
-  if (!p || p.clave !== CLAVE) return responder({error: "clave"});
+  const clave = String(hoja("Resumen").getRange("B9").getDisplayValue()).trim(); // La escribe el dueño en la hoja.
+  if (!p || !clave || String(p.clave).trim() !== clave) return responder({error: "clave"});
   const cerrojo = LockService.getScriptLock();
   if (!cerrojo.tryLock(20000)) return responder({error: "ocupado"});
   try {
@@ -29,12 +29,24 @@ function doPost(e) {
   } finally { cerrojo.releaseLock(); }
 }
 
+/** Prueba manual: envía las sugerencias iniciales con la clave de la hoja, sin cambiar datos reales. */
+function probar() {
+  const clave = hoja("Resumen").getRange("B9").getDisplayValue();
+  const items = [["pc", "PC gamer", "gamer"], ["pantalla", "Pantalla", "gamer"], ["padmouse", "Pad mouse", "gamer"], ["silla", "Silla", "gamer"], ["cama", "Cama", "cuarto"], ["armario", "Armario", "cuarto"]]
+    .map(s => ({id: s[0], nombre: s[1], grupo: s[2], precio: 0, mod: 0}));
+  const enviar = c => doPost({postData: {contents: JSON.stringify({clave: c, items: items, ahorros: []})}}).getContent();
+  console.log("Con clave equivocada: " + enviar(clave + "x"));
+  console.log("Con la clave de la hoja: " + enviar(clave));
+}
+
 /** Se ejecuta una vez a mano, para dar permiso y armar las pestañas. */
 function preparar() {
   const libro = SpreadsheetApp.getActive();
   libro.setSpreadsheetLocale("es_CO");
   libro.setSpreadsheetTimeZone(ZONA);
   mostrar(leerDatos(), null);
+  const c = hoja("Resumen").getRange("B9");
+  c.setNumberFormat("@").setHorizontalAlignment("left").setBackground("#FFF6D6").setBorder(true, true, true, true, false, false, "#FFC83D", SpreadsheetApp.BorderStyle.SOLID);
   ["Hoja 1", "Sheet1", "Hoja1"].forEach(n => { const h = libro.getSheetByName(n); if (h) libro.deleteSheet(h); });
   libro.setActiveSheet(hoja("Resumen"));
 }
@@ -96,7 +108,7 @@ function mostrar(d, ahora) {
 
   const N = "'Lo que necesita'!";
   r.getRange("A1").setValue("Meta: mi cuarto y mi PC gamer").setFontSize(16).setFontWeight("bold");
-  r.getRange("A2:A10").setValues([["Todo lo que necesita"], ["Ahorrado hasta hoy"], ["Le falta"], ["Avance"], ["Gastado en compras"], ["Disponible"], ["Última actualización"], [""], ["Enlace para conectar un equipo"]]);
+  r.getRange("A2:A10").setValues([["Todo lo que necesita"], ["Ahorrado hasta hoy"], ["Le falta"], ["Avance"], ["Gastado en compras"], ["Disponible"], ["Última actualización"], ["Clave de la app (escríbela aquí)"], ["Enlace para conectar un equipo"]]);
   r.getRange("B2").setFormula("=SUM(" + N + "C2:C)");
   r.getRange("B3").setFormula("=SUM(Ahorros!B2:B)");
   r.getRange("B4").setFormula("=(B2-B3)*(B2>B3)");
@@ -109,7 +121,7 @@ function mostrar(d, ahora) {
   r.getRange("A4:B4").setFontWeight("bold").setBackground("#FFE08F");
   r.getRange("B2:B8").setHorizontalAlignment("right");
   r.getRange("B10").setWrap(true);
-  r.getRange("A11").setValue("Quien tenga ese enlace puede ver y cambiar los registros: compártelo solo en familia.").setFontColor("#535C87");
-  r.getRange("A12").setValue("Esta hoja es para consultar. Los cambios se hacen en la app; lo que se escriba aquí se reemplaza.").setFontColor("#535C87");
+  r.getRange("A11").setValue("Con el enlace y la clave se pueden ver y cambiar los registros: compártelos solo en familia.").setFontColor("#535C87");
+  r.getRange("A12").setValue("Esta hoja es para consultar. Los cambios se hacen en la app; lo que se escriba aquí se reemplaza, menos la clave.").setFontColor("#535C87");
   r.setColumnWidth(1, 240); r.setColumnWidth(2, 340);
 }

@@ -185,7 +185,7 @@ dialog form{display:grid;gap:14px}
     </section>
     <section class="respaldo">
       <p id="estado" role="status"></p>
-      <div><button class="leve" id="exportar">Descargar copia</button><button class="leve" id="importar">Cargar copia</button></div>
+      <div><button class="leve" id="pedirClave" hidden>Escribir la clave</button><button class="leve" id="exportar">Descargar copia</button><button class="leve" id="importar">Cargar copia</button></div>
       <input type="file" id="archivo" accept=".json,application/json" hidden aria-label="Archivo de copia">
     </section>
   </div>
@@ -198,6 +198,12 @@ dialog form{display:grid;gap:14px}
   <label id="lGrupo">Lista<select name="grupo"><option value="gamer">PC gamer</option><option value="cuarto">Habitación</option></select></label>
   <label id="lFecha">Fecha<input name="fecha" type="date"></label>
   <div class="acc"><button type="button" class="leve borrar" id="borrar">Borrar</button><span><button type="button" class="leve" id="cancelar">Cancelar</button> <button class="fuerte">Guardar cambios</button></span></div>
+</form></dialog>
+<dialog id="dlgC" aria-labelledby="dlgCT"><form id="conectar">
+  <h2 id="dlgCT">Conectar con la hoja</h2>
+  <p>Escribe la clave que te dio tu papá. Solo se pide una vez en este equipo.</p>
+  <label>Clave<input name="clave" required maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <div class="acc"><button type="button" class="leve" id="ahoraNo">Ahora no</button><button class="fuerte">Conectar</button></div>
 </form></dialog>
 <div id="nota" role="status" hidden><span></span><button class="leve" id="deshacer">Deshacer</button></div>
 
@@ -441,14 +447,16 @@ addEventListener("storage", e => { if (e.key === CLAVE) { if ($("#dlg").open) $(
   if (e.key === CLAVE_CONEXION) leerConexion(); });
 navigator.storage?.persist?.().catch(() => {});
 
-// Conexión con la hoja de Google Sheets. El enlace de conexión trae el código después de #c=
-// y se guarda solo en este navegador, no en el código de la app.
+// Conexión con la hoja de Google Sheets. El enlace trae la dirección del servicio después de #c=
+// y la clave la escribe la persona. Ambas se guardan solo en este navegador.
 const CLAVE_CONEXION = "meta-cuarto-gamer-conexion";
-const FORMA = /^([\w-]{40,120})\.([a-z0-9]{20,64})$/;
+const FORMA = /^[\w-]{40,120}$/;
 let conexion = null, enviando = false, pendiente = false, relojEnvio;
 function leerConexion() {
-  let c = conexion; try { c = localStorage.getItem(CLAVE_CONEXION); } catch {}
-  conexion = FORMA.test(c || "") ? c : null;
+  try { conexion = JSON.parse(localStorage.getItem(CLAVE_CONEXION)); } catch {}
+  if (!conexion || !FORMA.test(conexion.id)) conexion = null;
+  $("#pedirClave").hidden = !conexion || !!conexion.clave;
+  if (conexion && !conexion.clave) estado("Falta la clave para enviar los registros a la hoja de tu papá.");
   if (!conexion) estado("Todo queda guardado en este navegador. Descarga una copia de vez en cuando.");
 }
 function estado(t) { $("#estado").textContent = t; }
@@ -457,22 +465,32 @@ function tomarEnlace() {
   if (!c) return;
   history.replaceState(null, "", location.pathname + location.search);
   if (!FORMA.test(c)) return avisar("El enlace de conexión está incompleto. Pídelo de nuevo.");
-  if (conexion && conexion !== c && !confirm("Esta app ya está conectada a otra hoja. ¿Quieres cambiarla?")) return;
-  conexion = c; try { localStorage.setItem(CLAVE_CONEXION, c); } catch {}
-  enviar();
+  if (conexion && conexion.id !== c && !confirm("Esta app ya está conectada a otra hoja. ¿Quieres cambiarla?")) return;
+  if (conexion?.id === c && conexion.clave) return enviar();
+  guardarConexion({id:c, clave:""}); pedirClave();
 }
-function pedirEnvio() { if (conexion) { clearTimeout(relojEnvio); relojEnvio = setTimeout(enviar, 700); } }
+function guardarConexion(c) { conexion = c; try { localStorage.setItem(CLAVE_CONEXION, JSON.stringify(c)); } catch {} leerConexion(); }
+function pedirClave() { if (!$("#dlgC").open) $("#dlgC").showModal(); }
+$("#pedirClave").onclick = pedirClave;
+$("#ahoraNo").onclick = () => $("#dlgC").close();
+$("#conectar").onsubmit = e => {
+  e.preventDefault();
+  const clave = e.target.elements.clave.value.trim();
+  if (!clave) return;
+  e.target.reset(); $("#dlgC").close(); guardarConexion({id:conexion.id, clave}); enviar();
+};
+function pedirEnvio() { if (conexion?.clave) { clearTimeout(relojEnvio); relojEnvio = setTimeout(enviar, 700); } }
 async function enviar() {
-  if (!conexion) return;
+  if (!conexion?.clave) return;
   if (enviando) { pendiente = true; return; }
   enviando = true; pendiente = false;
-  const [, id, clave] = conexion.match(FORMA);
+  const {id, clave} = conexion;
   estado("Enviando a la hoja de tu papá…");
   try {
     const res = await fetch(`https://script.google.com/macros/s/${id}/exec`, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({clave, items:datos.items, ahorros:datos.ahorros, enlace:location.origin + location.pathname + "#c=" + conexion})});
+      body:JSON.stringify({clave, items:datos.items, ahorros:datos.ahorros, enlace:location.origin + location.pathname + "#c=" + id})});
     const d = await res.json();
-    if (d.error === "clave") { estado("La hoja no aceptó la conexión. Abre otra vez el enlace que te compartió tu papá."); return; }
+    if (d.error === "clave") { guardarConexion({id, clave:""}); estado("Esa clave no es la de la hoja. Escríbela de nuevo."); return; }
     if (d.error) throw new Error(d.error);
     if (recibir(d)) { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch {} pintar(); }
     estado(`Conectada: tu papá también ve estos registros en su hoja. Último envío: ${new Date().toLocaleTimeString("es-CO", {hour:"numeric", minute:"2-digit"})}`);
