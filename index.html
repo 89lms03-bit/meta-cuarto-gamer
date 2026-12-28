@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cuarto y mi PC gamer</title>
+<meta name="description" content="Lista de compras y registro de ahorros para una meta.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2338A0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%232338A0'/><rect x='6' y='8' width='20' height='13' rx='2' fill='%23FF4F9A'/><path d='M12 26h8M16 21v5' stroke='white' stroke-width='2.5'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plano:#2338A0; --tinta:#18214F; --suave:#535C87; --papel:#EDF1FB; --hoja:#fff;
+  --borde:#C9D2EC; --rosa:#FF4F9A; --amarillo:#FFC83D; --verde:#0E7A55; --rojo:#B3224F;
+  --titulo:"Chakra Petch",system-ui,sans-serif; --texto:"Hanken Grotesk",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 17px/1.5 var(--texto)}
+h1,h2,p,ul{margin:0;padding:0}
+h2{font:600 25px/1.2 var(--titulo)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+.ancho{max-width:1120px;margin:0 auto;padding:0 24px}
+
+.meta{background:var(--plano);color:#fff}
+.meta .ancho{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;padding-top:36px;padding-bottom:36px}
+.meta h1{font:500 20px/1.3 var(--titulo)}
+.falta{font:700 clamp(40px,6.2vw,72px)/1.02 var(--titulo);margin:22px 0 14px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.falta small{display:block;font-size:.42em;font-weight:500;line-height:1.3}
+.meta p{max-width:44ch;font-size:18px}
+.aviso{margin-top:12px!important;color:#FFE08F}
+.cuarto{position:relative}
+.cuarto svg{display:block;width:100%;height:auto}
+.cuarto .color{position:absolute;inset:0;clip-path:inset(100% 0 0 0);transition:clip-path .9s cubic-bezier(.2,.7,.2,1)}
+.cuarto figcaption{margin-top:8px;font-size:16px}
+figure{margin:0}
+.color{--pared:#8FA2F0;--piso:#D9A066;--mueble:#8A5A3B;--mueble2:#A9714C;--sabana:#fff;--cobija:#FF4F9A;--pantalla:#5FE3E0;--negro:#18214F;--silla:#E5333F;--torre:#30366B;--luz:#FFC83D;--linea:#18214F}
+
+main{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;padding-top:44px!important;padding-bottom:56px!important;align-items:start}
+.lista+.lista{margin-top:44px}
+.cab{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:10px;border-bottom:3px solid var(--tinta)}
+.cab b{font:600 20px var(--titulo);font-variant-numeric:tabular-nums}
+ul{list-style:none}
+li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--borde)}
+.nom{flex:1;min-width:0;overflow-wrap:anywhere}
+.nom span{display:block;font-size:15px;color:var(--suave)}
+.nom .si{color:var(--verde);font-weight:600}
+.precio{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+li input[type=checkbox]{width:24px;height:24px;margin:10px 4px 10px 0;accent-color:var(--verde);flex:none}
+.hecho .nom b{text-decoration:line-through;font-weight:500}
+li b{font-weight:500}
+.vacio{padding:16px 0;color:var(--suave)}
+
+button{cursor:pointer;border-radius:6px;min-height:44px;padding:8px 16px;border:0;font-weight:600}
+.fuerte{background:var(--tinta);color:#fff}
+.fuerte:hover{background:var(--plano)}
+.leve{background:none;color:var(--plano);padding:8px;text-decoration:underline;text-underline-offset:3px}
+.leve:hover{color:var(--tinta)}
+.borrar{color:var(--rojo)}
+input:not([type=checkbox]):not([type=file]),select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid #7F8AB5;border-radius:6px;background:#fff}
+label{display:block;font-size:15px;font-weight:500}
+label input,label select{margin-top:4px;font-size:17px;font-weight:400}
+.nuevo{display:grid;grid-template-columns:1fr 150px auto;gap:10px;align-items:end;margin-top:16px}
+
+.ahorro{background:var(--hoja);border-radius:4px;padding:26px 26px 14px;border-top:8px solid var(--amarillo)}
+.ahorro form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 22px}
+.ahorro form .todo{grid-column:1/-1}
+.hay{margin-top:6px}
+.ayuda{font-size:15px;color:var(--suave);margin-top:-4px}
+.respaldo{margin-top:26px;font-size:16px;color:var(--suave)}
+.respaldo div{display:flex;flex-wrap:wrap;gap:4px 12px;margin-left:-8px}
+
+dialog{border:0;border-radius:8px;padding:26px;width:min(420px,calc(100vw - 32px));color:var(--tinta)}
+dialog::backdrop{background:rgb(24 33 79/.6)}
+dialog form{display:grid;gap:14px}
+.acc{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+#nota{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:8px 10px 8px 18px;border-radius:6px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px)}
+#nota button{color:var(--amarillo)}
+
+@media(max-width:860px){
+  .meta .ancho,main{grid-template-columns:minmax(0,1fr)}
+  .meta .ancho{gap:22px;padding-top:24px;padding-bottom:26px}
+  .ahorroCol{order:-1}
+  main{gap:40px;padding-top:28px!important}
+}
+@media(max-width:520px){
+  .ancho{padding:0 16px}
+  .nuevo{grid-template-columns:1fr auto}
+  .nuevo label:first-child{grid-column:1/-1}
+  .ahorro{padding:20px 16px 10px}
+  li{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="dibujo" style="stroke:var(--linea,#fff);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round">
+  <rect x="4" y="4" width="512" height="246" style="fill:var(--pared,#2338A0)"/>
+  <path d="M4 250h512v66H4z" style="fill:var(--piso,#2338A0)"/>
+  <!-- armario -->
+  <path d="M24 54h96v212H24z" style="fill:var(--mueble2,#2338A0)"/>
+  <path d="M72 54v176M24 230h96M64 136v18M80 136v18M64 248h16" style="fill:none"/>
+  <!-- repisa -->
+  <path d="M152 106h96v8h-96z" style="fill:var(--mueble,#2338A0)"/>
+  <path d="M162 76h12v30h-12z" style="fill:var(--silla,#2338A0)"/>
+  <path d="M174 70h10v36h-10z" style="fill:var(--luz,#2338A0)"/>
+  <path d="M184 80h14v26h-14z" style="fill:var(--pantalla,#2338A0)"/>
+  <circle cx="226" cy="93" r="13" style="fill:var(--sabana,#2338A0)"/>
+  <!-- cama -->
+  <path d="M138 176h12v104h-12z" style="fill:var(--mueble,#2338A0)"/>
+  <path d="M150 236h130v26H150z" style="fill:var(--mueble2,#2338A0)"/>
+  <path d="M150 212h130v24H150z" style="fill:var(--sabana,#2338A0)"/>
+  <rect x="154" y="196" width="40" height="17" rx="7" style="fill:var(--sabana,#2338A0)"/>
+  <path d="M204 206h76v36h-76z" style="fill:var(--cobija,#2338A0)"/>
+  <path d="M280 200h9v80h-9z" style="fill:var(--mueble,#2338A0)"/>
+  <!-- escritorio -->
+  <path d="M316 190h184v11H316z" style="fill:var(--mueble,#2338A0)"/>
+  <path d="M322 201h9v82h-9zM485 201h9v82h-9z" style="fill:var(--mueble,#2338A0)"/>
+  <!-- luces -->
+  <path d="M306 66h198v6H306z" style="fill:var(--luz,#2338A0)"/>
+  <!-- pantalla -->
+  <path d="M376 172h14v18h-14z" style="fill:var(--negro,#2338A0)"/>
+  <rect x="326" y="96" width="114" height="76" rx="4" style="fill:var(--negro,#2338A0)"/>
+  <path d="M333 103h100v62H333z" style="fill:var(--pantalla,#2338A0)"/>
+  <path d="M333 152l26-22 20 15 22-28 32 30" style="fill:none"/>
+  <!-- torre -->
+  <rect x="454" y="118" width="38" height="72" rx="3" style="fill:var(--torre,#2338A0)"/>
+  <circle cx="473" cy="138" r="10" style="fill:var(--cobija,#2338A0)"/>
+  <circle cx="473" cy="166" r="10" style="fill:var(--pantalla,#2338A0)"/>
+  <!-- silla -->
+  <path d="M402 246v36M380 292l22-11 22 11" style="fill:none"/>
+  <circle cx="380" cy="295" r="4" style="fill:var(--negro,#2338A0)"/><circle cx="424" cy="295" r="4" style="fill:var(--negro,#2338A0)"/>
+  <rect x="380" y="154" width="44" height="76" rx="9" style="fill:var(--silla,#2338A0)"/>
+  <path d="M390 164h24v14h-24z" style="fill:var(--negro,#2338A0)"/>
+  <rect x="373" y="230" width="58" height="17" rx="7" style="fill:var(--silla,#2338A0)"/>
+</g></defs></svg>
+
+<header class="meta"><div class="ancho">
+  <div aria-live="polite">
+    <h1>Mi cuarto y mi PC gamer</h1>
+    <div class="falta" id="falta"></div>
+    <p id="resumen"></p>
+    <p class="aviso" id="aviso" hidden></p>
+  </div>
+  <figure class="cuarto">
+    <div style="position:relative">
+      <svg viewBox="0 0 520 320" role="img" aria-label="Dibujo de la habitación con el PC gamer, que se colorea a medida que crece el ahorro"><use href="#dibujo"/></svg>
+      <svg class="color" id="color" viewBox="0 0 520 320" aria-hidden="true"><use href="#dibujo"/></svg>
+    </div>
+    <figcaption id="pie"></figcaption>
+  </figure>
+</div></header>
+
+<main class="ancho">
+  <div>
+    <section class="lista" data-grupo="gamer">
+      <div class="cab"><h2>PC gamer</h2><b></b></div><ul></ul>
+      <form class="nuevo"><label>Qué necesitas<input name="nombre" required maxlength="80" autocomplete="off"></label><label>Cuánto vale<input name="precio" class="plata" inputmode="numeric" placeholder="$" autocomplete="off"></label><button class="fuerte">Agregar</button></form>
+    </section>
+    <section class="lista" data-grupo="cuarto">
+      <div class="cab"><h2>Habitación</h2><b></b></div><ul></ul>
+      <form class="nuevo"><label>Qué necesitas<input name="nombre" required maxlength="80" autocomplete="off"></label><label>Cuánto vale<input name="precio" class="plata" inputmode="numeric" placeholder="$" autocomplete="off"></label><button class="fuerte">Agregar</button></form>
+    </section>
+  </div>
+
+  <div class="ahorroCol">
+    <section class="ahorro">
+      <h2>Mis ahorros</h2>
+      <p class="hay" id="hay"></p>
+      <form id="guardar">
+        <label>Cuánto guardas<input name="monto" class="plata" inputmode="numeric" placeholder="$" required autocomplete="off"></label>
+        <label>Fecha<input name="fecha" type="date"></label>
+        <p class="todo ayuda">La fecha de hoy se pone sola. Cámbiala si ahorraste otro día.</p>
+        <label class="todo">De dónde salió (opcional)<input name="nota" maxlength="80" autocomplete="off"></label>
+        <button class="fuerte todo">Guardar ahorro</button>
+      </form>
+      <ul id="depositos"></ul>
+    </section>
+    <section class="respaldo">
+      <p>Todo queda guardado en este navegador. Descarga una copia de vez en cuando, o para pasar tus datos a otro equipo.</p>
+      <div><button class="leve" id="exportar">Descargar copia</button><button class="leve" id="importar">Cargar copia</button></div>
+      <input type="file" id="archivo" accept=".json,application/json" hidden aria-label="Archivo de copia">
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgT"><form id="editar">
+  <h2 id="dlgT"></h2>
+  <label id="lNombre"><span></span><input name="nombre" maxlength="80" autocomplete="off"></label>
+  <label><span id="lValor"></span><input name="valor" class="plata" inputmode="numeric" placeholder="$" autocomplete="off"></label>
+  <label id="lGrupo">Lista<select name="grupo"><option value="gamer">PC gamer</option><option value="cuarto">Habitación</option></select></label>
+  <label id="lFecha">Fecha<input name="fecha" type="date"></label>
+  <div class="acc"><button type="button" class="leve borrar" id="borrar">Borrar</button><span><button type="button" class="leve" id="cancelar">Cancelar</button> <button class="fuerte">Guardar cambios</button></span></div>
+</form></dialog>
+<div id="nota" role="status" hidden><span></span><button class="leve" id="deshacer">Deshacer</button></div>
+
+<script>
+"use strict";
+const CLAVE = "meta-cuarto-gamer-v1";
+const $ = s => document.querySelector(s);
+const pesos = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("es-CO", {useGrouping:"always"});
+const numero = t => Math.min(Number(String(t).replace(/\D/g, "")) || 0, 9999999999);
+const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const hoy = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
+const fechaLarga = f => { const [a,m,d] = f.split("-").map(Number); return new Date(a, m-1, d).toLocaleDateString("es-CO", {day:"numeric", month:"long", year:"numeric"}); };
+
+// Datos con los que arranca la app la primera vez.
+const inicial = () => ({
+  items: [["PC gamer","gamer"],["Pantalla","gamer"],["Pad mouse","gamer"],["Silla","gamer"],["Cama","cuarto"],["Armario","cuarto"]]
+    .map(([nombre,grupo]) => ({id:nuevoId(), nombre, grupo, precio:0, comprado:false})),
+  ahorros: []
+});
+
+// Revisa y limpia datos guardados o importados. Devuelve null si no sirven.
+function limpiar(d) {
+  if (!d || !Array.isArray(d.items) || !Array.isArray(d.ahorros)) return null;
+  const entero = v => Number.isFinite(v) && v > 0 ? Math.min(Math.round(v), 9999999999) : 0;
+  return {
+    items: d.items.filter(i => i && i.nombre).map(i => ({id:nuevoId(), nombre:String(i.nombre).slice(0,80), grupo:i.grupo === "cuarto" ? "cuarto" : "gamer", precio:entero(i.precio), comprado:i.comprado === true && entero(i.precio) > 0})),
+    ahorros: d.ahorros.filter(a => a && entero(a.monto) && /^\d{4}-\d\d-\d\d$/.test(a.fecha)).map(a => ({id:nuevoId(), monto:entero(a.monto), fecha:a.fecha, nota:String(a.nota || "").slice(0,80)}))
+  };
+}
+function leer() {
+  try { return limpiar(JSON.parse(localStorage.getItem(CLAVE))); } catch { return null; }
+}
+let datos = leer() || inicial();
+
+function guardar() {
+  let ok = true;
+  try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { ok = false; }
+  pintar();
+  if (!ok) avisar("Este navegador no deja guardar datos. Descarga una copia antes de cerrar.");
+}
+
+const suma = (lista, campo) => lista.reduce((t, x) => t + x[campo], 0);
+function el(tag, clase, texto) { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
+
+function pintar() {
+  const total = suma(datos.items, "precio");
+  const ahorrado = suma(datos.ahorros, "monto");
+  const gastado = suma(datos.items.filter(i => i.comprado), "precio");
+  const disponible = ahorrado - gastado;
+  const falta = Math.max(0, total - ahorrado);
+  const sinPrecio = datos.items.filter(i => !i.precio).length;
+  const avance = total ? Math.min(1, ahorrado / total) : 0;
+  const pct = avance > 0 && avance < .01 ? "menos del 1" : Math.floor(avance * 100);
+
+  const cifra = $("#falta");
+  cifra.replaceChildren();
+  if (!total) {
+    cifra.append(el("small", "", "Ya llevas"), pesos(ahorrado));
+    $("#resumen").textContent = "Ponle precio a las cosas de tu lista y aquí verás cuánto te falta.";
+  } else if (falta) {
+    cifra.append(el("small", "", "Te faltan"), pesos(falta));
+    $("#resumen").textContent = `Todo vale ${pesos(total)} y ya llevas ${pesos(ahorrado)}.`;
+  } else {
+    cifra.append(el("small", "", sinPrecio ? "Ya cubres lo que tiene precio" : "¡Meta cumplida!"), pesos(ahorrado));
+    $("#resumen").textContent = `Todo vale ${pesos(total)}` + (ahorrado > total ? ` y te sobran ${pesos(ahorrado - total)}.` : ".");
+  }
+  $("#aviso").hidden = !(sinPrecio && total);
+  $("#aviso").textContent = sinPrecio === 1 ? "Hay 1 cosa sin precio, así que la meta va a subir." : `Hay ${sinPrecio} cosas sin precio, así que la meta va a subir.`;
+  $("#color").style.clipPath = `inset(${100 - avance * 100}% 0 0 0)`;
+  $("#pie").textContent = total ? `Vas en el ${pct} %. El cuarto se colorea con cada ahorro.` : "El cuarto se colorea con cada ahorro.";
+
+  document.querySelectorAll(".lista").forEach(sec => {
+    const items = datos.items.filter(i => i.grupo === sec.dataset.grupo);
+    sec.querySelector(".cab b").textContent = pesos(suma(items, "precio"));
+    const ul = sec.querySelector("ul");
+    ul.replaceChildren(...items.map(i => filaItem(i, disponible)));
+    if (!items.length) ul.append(el("li", "vacio", "Esta lista está vacía. Agrega lo primero que necesitas."));
+  });
+
+  $("#hay").textContent = gastado
+    ? (disponible >= 0 ? `Tienes ${pesos(disponible)} disponibles. Guardaste ${pesos(ahorrado)} y gastaste ${pesos(gastado)}.`
+                       : `Lo que marcaste como comprado suma ${pesos(-disponible)} más de lo que registraste.`)
+    : `Tienes ${pesos(ahorrado)} guardados.`;
+  const dep = datos.ahorros.slice().sort((a, b) => b.fecha.localeCompare(a.fecha));
+  $("#depositos").replaceChildren(...dep.map(filaAhorro));
+  if (!dep.length) $("#depositos").append(el("li", "vacio", "Todavía no hay ahorros. Anota el primero arriba."));
+}
+
+function filaItem(i, disponible) {
+  const li = el("li", i.comprado ? "hecho" : "");
+  const c = el("input"); c.type = "checkbox"; c.checked = i.comprado; c.dataset.id = i.id;
+  c.setAttribute("aria-label", `Ya compré: ${i.nombre}`); c.title = "Ya lo compré";
+  c.onchange = () => {
+    if (c.checked && !i.precio) { c.checked = false; abrir("item", i); return; }
+    i.comprado = c.checked; guardar();
+    document.querySelector(`input[data-id="${i.id}"]`)?.focus();
+  };
+  const n = el("div", "nom"); n.append(el("b", "", i.nombre));
+  if (i.comprado) n.append(el("span", "", "Comprado"));
+  else if (i.precio && disponible >= i.precio) n.append(el("span", "si", "Ya te alcanza"));
+  li.append(c, n);
+  if (i.precio) li.append(el("span", "precio", pesos(i.precio)));
+  const b = el("button", "leve", i.precio ? "Editar" : "Poner precio");
+  b.setAttribute("aria-label", `${b.textContent}: ${i.nombre}`);
+  b.onclick = () => abrir("item", i);
+  li.append(b);
+  return li;
+}
+function filaAhorro(a) {
+  const li = el("li"), n = el("div", "nom");
+  n.append(el("b", "", fechaLarga(a.fecha)));
+  if (a.nota) n.append(el("span", "", a.nota));
+  const b = el("button", "leve", "Editar");
+  b.setAttribute("aria-label", `Editar ahorro del ${fechaLarga(a.fecha)}`);
+  b.onclick = () => abrir("ahorro", a);
+  li.append(n, el("span", "precio", pesos(a.monto)), b);
+  return li;
+}
+
+// Ventana de edición
+let editando = null;
+const fe = $("#editar").elements;
+function abrir(tipo, obj) {
+  editando = {tipo, obj};
+  const esItem = tipo === "item";
+  $("#dlgT").textContent = esItem ? "Editar cosa" : "Editar ahorro";
+  $("#lNombre span").textContent = esItem ? "Qué necesitas" : "De dónde salió (opcional)";
+  $("#lValor").textContent = esItem ? "Cuánto vale" : "Cuánto guardaste";
+  $("#lGrupo").hidden = !esItem; $("#lFecha").hidden = esItem;
+  fe.nombre.required = esItem; fe.valor.required = !esItem; fe.fecha.required = !esItem;
+  fe.nombre.value = esItem ? obj.nombre : obj.nota;
+  const v = esItem ? obj.precio : obj.monto;
+  fe.valor.value = v ? pesos(v) : "";
+  fe.valor.setCustomValidity("");
+  if (esItem) fe.grupo.value = obj.grupo; else fe.fecha.value = obj.fecha;
+  $("#dlg").showModal(); fe.valor.focus();
+}
+$("#cancelar").onclick = () => $("#dlg").close();
+$("#editar").onsubmit = e => {
+  e.preventDefault();
+  const {tipo, obj} = editando, v = numero(fe.valor.value), nombre = fe.nombre.value.trim();
+  if (tipo === "item") {
+    if (!nombre) return;
+    Object.assign(obj, {nombre, precio:v, grupo:fe.grupo.value, comprado:obj.comprado && v > 0});
+  } else {
+    if (!montoValido(fe.valor)) return;
+    Object.assign(obj, {nota:nombre, monto:v, fecha:fe.fecha.value});
+  }
+  $("#dlg").close(); guardar();
+};
+$("#borrar").onclick = () => {
+  const {tipo, obj} = editando, lista = tipo === "item" ? "items" : "ahorros";
+  const antes = datos[lista].slice();
+  datos[lista] = datos[lista].filter(x => x !== obj);
+  $("#dlg").close(); guardar();
+  avisar(tipo === "item" ? `Borraste “${obj.nombre}”.` : `Borraste un ahorro de ${pesos(obj.monto)}.`, () => { datos[lista] = antes; guardar(); });
+};
+
+let reloj;
+function avisar(texto, deshacer) {
+  $("#nota span").textContent = texto; $("#deshacer").hidden = !deshacer;
+  $("#deshacer").onclick = () => { $("#nota").hidden = true; deshacer(); };
+  $("#nota").hidden = false; clearTimeout(reloj);
+  reloj = setTimeout(() => $("#nota").hidden = true, 8000);
+}
+
+function montoValido(campo) {
+  campo.setCustomValidity(numero(campo.value) ? "" : "Escribe un monto mayor que cero.");
+  return campo.reportValidity();
+}
+// Puntos de miles mientras se escribe
+document.addEventListener("input", e => {
+  if (!e.target.classList.contains("plata")) return;
+  const c = e.target, tras = c.value.slice(c.selectionStart).replace(/\D/g, "").length;
+  c.setCustomValidity("");
+  c.value = /\d/.test(c.value) ? pesos(numero(c.value)) : "";
+  let p = c.value.length;
+  for (let q = tras; q > 0 && p > 0; p--) if (/\d/.test(c.value[p-1])) q--;
+  c.setSelectionRange(p, p);
+});
+
+document.querySelectorAll(".nuevo").forEach(f => f.onsubmit = e => {
+  e.preventDefault();
+  const nombre = f.elements.nombre.value.trim();
+  if (!nombre) return;
+  datos.items.push({id:nuevoId(), nombre, grupo:f.closest(".lista").dataset.grupo, precio:numero(f.elements.precio.value), comprado:false});
+  f.reset(); guardar(); f.elements.nombre.focus();
+});
+const fg = $("#guardar"); fg.elements.fecha.value = hoy();
+// Si no se tocó la fecha, se usa la del momento del registro.
+let fechaElegida = false;
+fg.elements.fecha.oninput = () => fechaElegida = true;
+document.addEventListener("visibilitychange", () => { if (!fechaElegida) fg.elements.fecha.value = hoy(); });
+fg.onsubmit = e => {
+  e.preventDefault();
+  if (!montoValido(fg.elements.monto)) return;
+  const monto = numero(fg.elements.monto.value);
+  const fecha = fechaElegida && fg.elements.fecha.value || hoy();
+  datos.ahorros.unshift({id:nuevoId(), monto, fecha, nota:fg.elements.nota.value.trim()});
+  fg.reset(); fechaElegida = false; fg.elements.fecha.value = hoy(); guardar();
+  avisar(`Guardaste ${pesos(monto)} con fecha ${fechaLarga(fecha)}.`);
+};
+
+$("#exportar").onclick = () => {
+  const a = el("a"), url = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], {type:"application/json"}));
+  a.href = url; a.download = `mi-meta-${hoy()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$("#importar").onclick = () => $("#archivo").click();
+$("#archivo").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  let d = null; try { d = limpiar(JSON.parse(await f.text())); } catch {}
+  if (!d) return avisar("Ese archivo no es una copia de esta app. Elige uno que empiece por “mi-meta”.");
+  const antes = datos; datos = d; guardar();
+  avisar("Copia cargada. Reemplazó lo que había.", () => { datos = antes; guardar(); });
+};
+// Si está abierta en otra pestaña, se mantiene al día.
+addEventListener("storage", e => { if (e.key === CLAVE) { if ($("#dlg").open) $("#dlg").close(); datos = leer() || inicial(); pintar(); } });
+navigator.storage?.persist?.().catch(() => {});
+pintar();
+</script>
+</body>
+</html>
