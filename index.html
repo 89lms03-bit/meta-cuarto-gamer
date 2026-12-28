@@ -184,7 +184,7 @@ dialog form{display:grid;gap:14px}
       <ul id="depositos"></ul>
     </section>
     <section class="respaldo">
-      <p>Todo queda guardado en este navegador. Descarga una copia de vez en cuando, o para pasar tus datos a otro equipo.</p>
+      <p id="estado" role="status"></p>
       <div><button class="leve" id="exportar">Descargar copia</button><button class="leve" id="importar">Cargar copia</button></div>
       <input type="file" id="archivo" accept=".json,application/json" hidden aria-label="Archivo de copia">
     </section>
@@ -211,10 +211,11 @@ const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice
 const hoy = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
 const fechaLarga = f => { const [a,m,d] = f.split("-").map(Number); return new Date(a, m-1, d).toLocaleDateString("es-CO", {day:"numeric", month:"long", year:"numeric"}); };
 
+// Llevan id fijo para que no se dupliquen al conectar varios equipos.
+const SUGERIDOS = [["pc","PC gamer","gamer"],["pantalla","Pantalla","gamer"],["padmouse","Pad mouse","gamer"],["silla","Silla","gamer"],["cama","Cama","cuarto"],["armario","Armario","cuarto"]];
 // Datos con los que arranca la app la primera vez.
 const inicial = () => ({
-  items: [["PC gamer","gamer"],["Pantalla","gamer"],["Pad mouse","gamer"],["Silla","gamer"],["Cama","cuarto"],["Armario","cuarto"]]
-    .map(([nombre,grupo]) => ({id:nuevoId(), nombre, grupo, precio:0, comprado:false})),
+  items: SUGERIDOS.map(([id,nombre,grupo]) => ({id, nombre, grupo, precio:0, comprado:false, borrado:false, mod:0})),
   ahorros: []
 });
 
@@ -222,9 +223,17 @@ const inicial = () => ({
 function limpiar(d) {
   if (!d || !Array.isArray(d.items) || !Array.isArray(d.ahorros)) return null;
   const entero = v => Number.isFinite(v) && v > 0 ? Math.min(Math.round(v), 9999999999) : 0;
+  const usados = new Set();
+  const marca = (r, pred) => {
+    let id = /^[a-z0-9]{1,24}$/.test(r.id) ? r.id : nuevoId();
+    if (!Number.isFinite(r.mod) && pred) id = pred;
+    if (usados.has(id)) id = nuevoId();
+    usados.add(id);
+    return {id, borrado:r.borrado === true, mod:Number.isFinite(r.mod) ? r.mod : Date.now()};
+  };
   return {
-    items: d.items.filter(i => i && i.nombre).map(i => ({id:nuevoId(), nombre:String(i.nombre).slice(0,80), grupo:i.grupo === "cuarto" ? "cuarto" : "gamer", precio:entero(i.precio), comprado:i.comprado === true && entero(i.precio) > 0})),
-    ahorros: d.ahorros.filter(a => a && entero(a.monto) && /^\d{4}-\d\d-\d\d$/.test(a.fecha)).map(a => ({id:nuevoId(), monto:entero(a.monto), fecha:a.fecha, nota:String(a.nota || "").slice(0,80)}))
+    items: d.items.filter(i => i && i.nombre).map(i => ({...marca(i, SUGERIDOS.find(s => s[1] === i.nombre && s[2] === i.grupo)?.[0]), nombre:String(i.nombre).slice(0,80), grupo:i.grupo === "cuarto" ? "cuarto" : "gamer", precio:entero(i.precio), comprado:i.comprado === true && entero(i.precio) > 0})),
+    ahorros: d.ahorros.filter(a => a && entero(a.monto) && /^\d{4}-\d\d-\d\d$/.test(a.fecha)).map(a => { const m = marca(a); return {...m, monto:entero(a.monto), fecha:a.fecha, nota:String(a.nota || "").slice(0,80), creado:Number.isFinite(a.creado) ? a.creado : m.mod}; })
   };
 }
 function leer() {
@@ -235,20 +244,24 @@ let datos = leer() || inicial();
 function guardar() {
   let ok = true;
   try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { ok = false; }
-  pintar();
+  pintar(); pedirEnvio();
   if (!ok) avisar("Este navegador no deja guardar datos. Descarga una copia antes de cerrar.");
 }
 
 const suma = (lista, campo) => lista.reduce((t, x) => t + x[campo], 0);
 function el(tag, clase, texto) { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
 
+const vivos = lista => lista.filter(x => !x.borrado);
+function cambiar(obj, cambios) { Object.assign(obj, cambios, {mod:Math.max(Date.now(), obj.mod + 1)}); }
+
 function pintar() {
-  const total = suma(datos.items, "precio");
-  const ahorrado = suma(datos.ahorros, "monto");
-  const gastado = suma(datos.items.filter(i => i.comprado), "precio");
+  const items = vivos(datos.items), ahorros = vivos(datos.ahorros);
+  const total = suma(items, "precio");
+  const ahorrado = suma(ahorros, "monto");
+  const gastado = suma(items.filter(i => i.comprado), "precio");
   const disponible = ahorrado - gastado;
   const falta = Math.max(0, total - ahorrado);
-  const sinPrecio = datos.items.filter(i => !i.precio).length;
+  const sinPrecio = items.filter(i => !i.precio).length;
   const avance = total ? Math.min(1, ahorrado / total) : 0;
   const pct = avance > 0 && avance < .01 ? "menos del 1" : Math.floor(avance * 100);
 
@@ -270,18 +283,18 @@ function pintar() {
   $("#pie").textContent = total ? `Vas en el ${pct} %. El cuarto se colorea con cada ahorro.` : "El cuarto se colorea con cada ahorro.";
 
   document.querySelectorAll(".lista").forEach(sec => {
-    const items = datos.items.filter(i => i.grupo === sec.dataset.grupo);
-    sec.querySelector(".cab b").textContent = pesos(suma(items, "precio"));
+    const suyos = items.filter(i => i.grupo === sec.dataset.grupo);
+    sec.querySelector(".cab b").textContent = pesos(suma(suyos, "precio"));
     const ul = sec.querySelector("ul");
-    ul.replaceChildren(...items.map(i => filaItem(i, disponible)));
-    if (!items.length) ul.append(el("li", "vacio", "Esta lista está vacía. Agrega lo primero que necesitas."));
+    ul.replaceChildren(...suyos.map(i => filaItem(i, disponible)));
+    if (!suyos.length) ul.append(el("li", "vacio", "Esta lista está vacía. Agrega lo primero que necesitas."));
   });
 
   $("#hay").textContent = gastado
     ? (disponible >= 0 ? `Tienes ${pesos(disponible)} disponibles. Guardaste ${pesos(ahorrado)} y gastaste ${pesos(gastado)}.`
                        : `Lo que marcaste como comprado suma ${pesos(-disponible)} más de lo que registraste.`)
     : `Tienes ${pesos(ahorrado)} guardados.`;
-  const dep = datos.ahorros.slice().sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const dep = ahorros.sort((a, b) => b.fecha.localeCompare(a.fecha));
   $("#depositos").replaceChildren(...dep.map(filaAhorro));
   if (!dep.length) $("#depositos").append(el("li", "vacio", "Todavía no hay ahorros. Anota el primero arriba."));
 }
@@ -292,7 +305,7 @@ function filaItem(i, disponible) {
   c.setAttribute("aria-label", `Ya compré: ${i.nombre}`); c.title = "Ya lo compré";
   c.onchange = () => {
     if (c.checked && !i.precio) { c.checked = false; abrir("item", i); return; }
-    i.comprado = c.checked; guardar();
+    cambiar(i, {comprado:c.checked}); guardar();
     document.querySelector(`input[data-id="${i.id}"]`)?.focus();
   };
   const n = el("div", "nom"); n.append(el("b", "", i.nombre));
@@ -341,19 +354,18 @@ $("#editar").onsubmit = e => {
   const {tipo, obj} = editando, v = numero(fe.valor.value), nombre = fe.nombre.value.trim();
   if (tipo === "item") {
     if (!nombre) return;
-    Object.assign(obj, {nombre, precio:v, grupo:fe.grupo.value, comprado:obj.comprado && v > 0});
+    cambiar(obj, {nombre, precio:v, grupo:fe.grupo.value, comprado:obj.comprado && v > 0});
   } else {
     if (!montoValido(fe.valor)) return;
-    Object.assign(obj, {nota:nombre, monto:v, fecha:fe.fecha.value});
+    cambiar(obj, {nota:nombre, monto:v, fecha:fe.fecha.value});
   }
   $("#dlg").close(); guardar();
 };
 $("#borrar").onclick = () => {
-  const {tipo, obj} = editando, lista = tipo === "item" ? "items" : "ahorros";
-  const antes = datos[lista].slice();
-  datos[lista] = datos[lista].filter(x => x !== obj);
+  const {tipo, obj} = editando;
+  cambiar(obj, {borrado:true});
   $("#dlg").close(); guardar();
-  avisar(tipo === "item" ? `Borraste “${obj.nombre}”.` : `Borraste un ahorro de ${pesos(obj.monto)}.`, () => { datos[lista] = antes; guardar(); });
+  avisar(tipo === "item" ? `Borraste “${obj.nombre}”.` : `Borraste un ahorro de ${pesos(obj.monto)}.`, () => { cambiar(obj, {borrado:false}); guardar(); });
 };
 
 let reloj;
@@ -383,7 +395,7 @@ document.querySelectorAll(".nuevo").forEach(f => f.onsubmit = e => {
   e.preventDefault();
   const nombre = f.elements.nombre.value.trim();
   if (!nombre) return;
-  datos.items.push({id:nuevoId(), nombre, grupo:f.closest(".lista").dataset.grupo, precio:numero(f.elements.precio.value), comprado:false});
+  datos.items.push({id:nuevoId(), nombre, grupo:f.closest(".lista").dataset.grupo, precio:numero(f.elements.precio.value), comprado:false, borrado:false, mod:Date.now()});
   f.reset(); guardar(); f.elements.nombre.focus();
 });
 const fg = $("#guardar"); fg.elements.fecha.value = hoy();
@@ -396,10 +408,19 @@ fg.onsubmit = e => {
   if (!montoValido(fg.elements.monto)) return;
   const monto = numero(fg.elements.monto.value);
   const fecha = fechaElegida && fg.elements.fecha.value || hoy();
-  datos.ahorros.unshift({id:nuevoId(), monto, fecha, nota:fg.elements.nota.value.trim()});
+  datos.ahorros.unshift({id:nuevoId(), monto, fecha, nota:fg.elements.nota.value.trim(), creado:Date.now(), borrado:false, mod:Date.now()});
   fg.reset(); fechaElegida = false; fg.elements.fecha.value = hoy(); guardar();
   avisar(`Guardaste ${pesos(monto)} con fecha ${fechaLarga(fecha)}.`);
 };
+
+// Deja los datos iguales a los de una copia, marcando todo como cambio nuevo para que también llegue a la hoja.
+function reemplazar(copia) {
+  for (const k of ["items", "ahorros"]) {
+    const nuevos = new Map(copia[k].map(r => [r.id, r]));
+    datos[k].forEach(r => { const n = nuevos.get(r.id); nuevos.delete(r.id); cambiar(r, n ? {...n, mod:r.mod} : {borrado:true}); });
+    datos[k].push(...[...nuevos.values()].map(r => ({...r, mod:Date.now()})));
+  }
+}
 
 $("#exportar").onclick = () => {
   const a = el("a"), url = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], {type:"application/json"}));
@@ -412,13 +433,70 @@ $("#archivo").onchange = async e => {
   if (!f) return;
   let d = null; try { d = limpiar(JSON.parse(await f.text())); } catch {}
   if (!d) return avisar("Ese archivo no es una copia de esta app. Elige uno que empiece por “mi-meta”.");
-  const antes = datos; datos = d; guardar();
-  avisar("Copia cargada. Reemplazó lo que había.", () => { datos = antes; guardar(); });
+  const antes = JSON.parse(JSON.stringify(datos)); reemplazar(d); guardar();
+  avisar("Copia cargada. Reemplazó lo que había.", () => { reemplazar(antes); guardar(); });
 };
 // Si está abierta en otra pestaña, se mantiene al día.
-addEventListener("storage", e => { if (e.key === CLAVE) { if ($("#dlg").open) $("#dlg").close(); datos = leer() || inicial(); pintar(); } });
+addEventListener("storage", e => { if (e.key === CLAVE) { if ($("#dlg").open) $("#dlg").close(); datos = leer() || inicial(); pintar(); }
+  if (e.key === CLAVE_CONEXION) leerConexion(); });
 navigator.storage?.persist?.().catch(() => {});
-pintar();
+
+// Conexión con la hoja de Google Sheets. El enlace de conexión trae el código después de #c=
+// y se guarda solo en este navegador, no en el código de la app.
+const CLAVE_CONEXION = "meta-cuarto-gamer-conexion";
+const FORMA = /^([\w-]{40,120})\.([a-z0-9]{20,64})$/;
+let conexion = null, enviando = false, pendiente = false, relojEnvio;
+function leerConexion() {
+  let c = conexion; try { c = localStorage.getItem(CLAVE_CONEXION); } catch {}
+  conexion = FORMA.test(c || "") ? c : null;
+  if (!conexion) estado("Todo queda guardado en este navegador. Descarga una copia de vez en cuando.");
+}
+function estado(t) { $("#estado").textContent = t; }
+function tomarEnlace() {
+  const c = location.hash.startsWith("#c=") ? location.hash.slice(3) : "";
+  if (!c) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!FORMA.test(c)) return avisar("El enlace de conexión está incompleto. Pídelo de nuevo.");
+  if (conexion && conexion !== c && !confirm("Esta app ya está conectada a otra hoja. ¿Quieres cambiarla?")) return;
+  conexion = c; try { localStorage.setItem(CLAVE_CONEXION, c); } catch {}
+  enviar();
+}
+function pedirEnvio() { if (conexion) { clearTimeout(relojEnvio); relojEnvio = setTimeout(enviar, 700); } }
+async function enviar() {
+  if (!conexion) return;
+  if (enviando) { pendiente = true; return; }
+  enviando = true; pendiente = false;
+  const [, id, clave] = conexion.match(FORMA);
+  estado("Enviando a la hoja de tu papá…");
+  try {
+    const res = await fetch(`https://script.google.com/macros/s/${id}/exec`, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({clave, items:datos.items, ahorros:datos.ahorros, enlace:location.origin + location.pathname + "#c=" + conexion})});
+    const d = await res.json();
+    if (d.error === "clave") { estado("La hoja no aceptó la conexión. Abre otra vez el enlace que te compartió tu papá."); return; }
+    if (d.error) throw new Error(d.error);
+    if (recibir(d)) { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch {} pintar(); }
+    estado(`Conectada: tu papá también ve estos registros en su hoja. Último envío: ${new Date().toLocaleTimeString("es-CO", {hour:"numeric", minute:"2-digit"})}`);
+  } catch {
+    estado("No se pudo enviar a la hoja de tu papá. Tus datos están guardados aquí y se enviarán cuando haya conexión.");
+  } finally { enviando = false; if (pendiente) pedirEnvio(); }
+}
+// Trae cambios hechos en otros equipos; para cada registro gana el cambio más reciente.
+function recibir(d) {
+  const limpio = limpiar(d); let hubo = false;
+  if (!limpio) return false;
+  for (const k of ["items", "ahorros"]) for (const r of limpio[k]) {
+    const mio = datos[k].find(x => x.id === r.id);
+    if (!mio) datos[k].push(r); else if (r.mod > mio.mod) Object.assign(mio, r); else continue;
+    hubo = true;
+  }
+  return hubo;
+}
+addEventListener("hashchange", tomarEnlace);
+addEventListener("online", enviar);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") enviar(); });
+try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch {}
+pintar(); leerConexion();
+if (location.hash.startsWith("#c=")) tomarEnlace(); else enviar();
 </script>
 </body>
 </html>

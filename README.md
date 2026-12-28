@@ -15,8 +15,18 @@ Es un solo archivo, `index.html`, sin instalación. Se abre en el navegador o se
 
 ## Dónde quedan los datos
 
-En el navegador de cada equipo (`localStorage`), no en este repositorio. No se sincronizan entre
-equipos: para pasarlos de uno a otro, usa **Descargar copia** y **Cargar copia**. Si se borran los
-datos del navegador, se pierden, así que conviene descargar una copia de vez en cuando.
+En el navegador (`localStorage`) y, si la app está conectada, también en una hoja privada de Google
+Sheets. Este repositorio no contiene datos ni la clave de conexión.
 
-Los datos con los que arranca la app están en la función `inicial()` de `index.html`.
+### Conectar con Google Sheets
+
+1. En la hoja: **Extensiones → Apps Script**, pega `google-apps-script.gs` y cambia `CLAVE` por una
+   propia (de 20 a 64 letras minúsculas y números).
+2. Ejecuta `preparar` una vez y autoriza el acceso a esa hoja.
+3. **Implementar → Nueva implementación → Aplicación web**, ejecutada como tú y con acceso para
+   cualquier usuario. Sin la clave, el servicio no entrega ni recibe nada.
+4. Abre la app una vez en cada equipo con `#c=ID_DE_IMPLEMENTACION.CLAVE` al final de la dirección.
+   Ese enlace queda en la pestaña Resumen. Quien lo tenga puede ver y cambiar los registros.
+
+Cada cambio se envía solo. Sin internet, queda guardado y se envía después. Entre equipos conectados,
+para cada registro gana el cambio más reciente.
